@@ -1,0 +1,155 @@
+openapi: 3.0.3
+info:
+  title: Cache Resilience Lab API
+  version: 1.0.0
+  description: 用於快取穿透/擊穿/雪崩與策略比較的學習 API
+servers:
+  - url: http://localhost:8080
+paths:
+  /api/scenarios:
+    get:
+      summary: 取得可用實驗情境
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ExperimentScenario'
+  /api/strategies:
+    get:
+      summary: 取得可用策略清單
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CacheStrategy'
+  /api/load-profiles:
+    post:
+      summary: 建立或更新負載設定
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoadProfile'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoadProfile'
+  /api/experiments/{scenarioCode}/run:
+    post:
+      summary: 執行指定情境實驗
+      parameters:
+        - in: path
+          name: scenarioCode
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExperimentRunRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ObservationResult'
+  /api/experiments/compare:
+    post:
+      summary: 比較 Cache Aside 與 Write Behind 策略
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StrategyCompareRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ObservationResult'
+  /api/data/reset:
+    post:
+      summary: 重設實驗資料與快取狀態
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResetResult'
+components:
+  schemas:
+    ExperimentScenario:
+      type: object
+      properties:
+        id: { type: string }
+        code: { type: string }
+        name: { type: string }
+        description: { type: string }
+        defaultLoadProfileId: { type: string }
+        enabled: { type: boolean }
+    CacheStrategy:
+      type: object
+      properties:
+        id: { type: string }
+        type: { type: string }
+        name: { type: string }
+        description: { type: string }
+        parameters:
+          type: object
+          additionalProperties: true
+    LoadProfile:
+      type: object
+      properties:
+        id: { type: string }
+        rps: { type: integer }
+        durationSeconds: { type: integer }
+        concurrency: { type: integer }
+        hotspotRatio: { type: number, format: float }
+    ExperimentRunRequest:
+      type: object
+      properties:
+        strategyTypes:
+          type: array
+          items: { type: string }
+        loadProfileId: { type: string }
+    StrategyCompareRequest:
+      type: object
+      properties:
+        loadProfileId: { type: string }
+    ObservationResult:
+      type: object
+      properties:
+        id: { type: string }
+        scenarioId: { type: string }
+        strategyIds:
+          type: array
+          items: { type: string }
+        startedAt: { type: string, format: date-time }
+        finishedAt: { type: string, format: date-time }
+        metrics:
+          type: object
+          additionalProperties: true
+        summary: { type: string }
+    ResetResult:
+      type: object
+      properties:
+        success: { type: boolean }
+        message: { type: string }
