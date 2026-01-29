@@ -1,3 +1,5 @@
+[![CI](https://github.com/mister33221/spring-boot-cache-practice/actions/workflows/ci.yml/badge.svg)](https://github.com/mister33221/spring-boot-cache-practice/actions/workflows/ci.yml)
+
 # 快取行為學習實驗專案
 
 本專案提供快取穿透/擊穿/雪崩實驗，以及 Cache Aside vs Write Behind 策略比較。
